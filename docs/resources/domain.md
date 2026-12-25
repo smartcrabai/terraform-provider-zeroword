@@ -3,12 +3,12 @@
 page_title: "zeroword_domain Resource - zeroword"
 subcategory: ""
 description: |-
-  A custom Hosted Login domain of an Environment. Publish the TXT record verification_record_name = verification_record_value (for example with a DNS provider resource); Zeroword activates the domain after it sees the record.
+  A custom Hosted Login domain of an Environment. Publish the TXT record verification_record_name = verification_record_value (for example with a DNS provider resource); zeroword_domain_validation waits until the domain is active.
 ---
 
 # zeroword_domain (Resource)
 
-A custom Hosted Login domain of an Environment. Publish the TXT record `verification_record_name` = `verification_record_value` (for example with a DNS provider resource); Zeroword activates the domain after it sees the record.
+A custom Hosted Login domain of an Environment. Publish the TXT record `verification_record_name` = `verification_record_value` (for example with a DNS provider resource); `zeroword_domain_validation` waits until the domain is active.
 
 ## Example Usage
 
