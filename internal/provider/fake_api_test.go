@@ -27,6 +27,11 @@ type fakeAPI struct {
 	connectionSecrets map[string]string
 	themes            map[string]object
 	settings          map[string]bool
+
+	// Behavior of retry-validation; set before the test starts.
+	txtMissing          bool // ownership is never verified
+	rateLimitedRetries  int  // calls answered with 429 first
+	retriesBeforeActive int  // verified calls that leave the domain pending
 }
 
 func newFakeAPI(t *testing.T) *fakeAPI {
@@ -120,6 +125,8 @@ func (f *fakeAPI) serve(w http.ResponseWriter, r *http.Request) {
 		f.environmentSettings(w, r, id)
 	case sub == "theme":
 		f.environmentTheme(w, r, id)
+	case collection == "domains" && sub == "retry-validation" && r.Method == http.MethodPost:
+		f.retryValidation(w, id)
 	case sub == "revoke" && r.Method == http.MethodPost:
 		f.mutate(w, id, func(o object) { o["revoked_at"] = "2026-11-24T00:00:00.000Z" })
 	case sub == "" && r.Method == http.MethodGet:
@@ -146,6 +153,27 @@ func (f *fakeAPI) mutate(w http.ResponseWriter, id string, change func(object)) 
 	}
 	change(o)
 	writeJSON(w, 200, clone(o))
+}
+
+func (f *fakeAPI) retryValidation(w http.ResponseWriter, id string) {
+	if f.rateLimitedRetries > 0 {
+		f.rateLimitedRetries--
+		problem(w, 429, "rate_limited", "")
+		return
+	}
+	pending := f.retriesBeforeActive > 0
+	f.mutate(w, id, func(o object) {
+		if f.txtMissing {
+			return
+		}
+		o["ownership_verified"] = true
+		if !pending {
+			o["status"] = "active"
+		}
+	})
+	if pending && !f.txtMissing {
+		f.retriesBeforeActive--
+	}
 }
 
 func (f *fakeAPI) liveEnvironment(id string) bool {

@@ -35,7 +35,7 @@ func (r *domainResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 	resp.Schema = schema.Schema{
 		Description: "A custom Hosted Login domain of an Environment. Publish the TXT record " +
 			"`verification_record_name` = `verification_record_value` (for example with a DNS provider resource); " +
-			"Zeroword activates the domain after it sees the record.",
+			"`zeroword_domain_validation` waits until the domain is active.",
 		Attributes: map[string]schema.Attribute{
 			"id":             idAttribute("Domain ID."),
 			"environment_id": immutableString("Environment ID (`env_...`).", true),

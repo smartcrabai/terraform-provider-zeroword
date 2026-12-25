@@ -2,6 +2,7 @@ package zeroword
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 )
 
@@ -276,6 +277,8 @@ type Domain struct {
 	VerificationRecordName  *string `json:"verification_record_name"`
 	VerificationRecordValue *string `json:"verification_record_value"`
 	RPEnabled               bool    `json:"rp_enabled"`
+	// ValidationErrors is kept raw: it is only shown in diagnostics.
+	ValidationErrors json.RawMessage `json:"validation_errors"`
 }
 
 type DomainCreate struct {
@@ -294,6 +297,11 @@ func (c *Client) GetDomain(ctx context.Context, domainID string) (*Domain, error
 
 func (c *Client) UpdateDomain(ctx context.Context, domainID string, rpEnabled bool) (*Domain, error) {
 	return send[Domain](ctx, c, http.MethodPatch, id("/domains", domainID), map[string]bool{"rp_enabled": rpEnabled})
+}
+
+// RetryDomainValidation rechecks the DNS records and certificate of a Domain.
+func (c *Client) RetryDomainValidation(ctx context.Context, domainID string) error {
+	return c.do(ctx, http.MethodPost, id("/domains", domainID)+"/retry-validation", nil, nil)
 }
 
 func (c *Client) DeleteDomain(ctx context.Context, domainID string) error {

@@ -1,6 +1,6 @@
 # Terraform Provider for Zeroword
 
-Manages [Zeroword](https://docs.zeroword.smartcrab.ai/) resources through the Management API: Projects, Environments, Environment settings and Hosted Login themes, OAuth clients, social connections, Management API keys, custom domains, and webhooks. Resource documentation is in [`docs/`](docs/) and on the Terraform Registry.
+Manages [Zeroword](https://docs.zeroword.smartcrab.ai/) resources through the Management API: Projects, Environments, Environment settings and Hosted Login themes, OAuth clients, social connections, Management API keys, custom domains and their validation, and webhooks. Resource documentation is in [`docs/`](docs/) and on the Terraform Registry.
 
 ```hcl
 terraform {
@@ -29,7 +29,7 @@ The provider uses one Workspace-scoped Management API key. An API key cannot cre
 | `zeroword_environment`, `zeroword_environment_settings`, `zeroword_environment_theme` | `environments:read`, `environments:write` |
 | `zeroword_client` | `clients:read`, `clients:write` |
 | `zeroword_connection` | `connections:read`, `connections:write` |
-| `zeroword_domain` | `domains:read`, `domains:write` |
+| `zeroword_domain`, `zeroword_domain_validation` | `domains:read`, `domains:write` |
 | `zeroword_webhook` | `webhooks:read`, `webhooks:write` |
 | `zeroword_api_key` | `api_keys:read`, `api_keys:write`, plus every scope the managed keys grant |
 
@@ -39,7 +39,7 @@ A key can only grant scopes it holds itself.
 
 - `zeroword_api_key.secret`, `zeroword_client.client_secret`, and `zeroword_webhook.secret` are returned by Zeroword only at creation. The provider keeps them in state as sensitive values; after `terraform import` they are null.
 - `zeroword_connection.provider_client_secret_wo` is write-only (Terraform 1.11+): it is sent to Zeroword and never stored in state. Change `provider_client_secret_wo_version` to send a rotated secret.
-- Drift: every resource is re-read on refresh. A key revoked or expired outside Terraform, or a deleted resource, is planned for re-creation.
+- Drift: every resource is re-read on refresh. A key revoked or expired outside Terraform, or a deleted resource, is planned for re-creation. So is the validation of a domain that is no longer `active`.
 
 ## Development
 

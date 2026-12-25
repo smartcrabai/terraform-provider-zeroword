@@ -1,0 +1,1 @@
+terraform import zeroword_domain_validation.login dom_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx

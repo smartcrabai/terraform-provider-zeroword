@@ -84,6 +84,7 @@ func (p *zerowordProvider) Resources(context.Context) []func() resource.Resource
 		newConnectionResource,
 		newAPIKeyResource,
 		newDomainResource,
+		newDomainValidationResource,
 		newWebhookResource,
 	}
 }
